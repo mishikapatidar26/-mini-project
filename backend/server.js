@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import { fileURLToPath } from "url";
 
 dotenv.config();
 
@@ -613,6 +614,15 @@ app.get("/api/dashboard/employee", auth, authorize("Faculty", "College Staff", "
       }
     });
   } catch (error) { next(error); }
+});
+
+// Serve the built frontend from the same origin as the API in production.
+const frontendDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../frontend/dist");
+app.use(express.static(frontendDist));
+app.get(/^(?!\/api(?:\/|$)).*/, (_req, res, next) => {
+  res.sendFile(path.join(frontendDist, "index.html"), error => {
+    if (error) next();
+  });
 });
 
 app.use((error, _req, res, _next) => {

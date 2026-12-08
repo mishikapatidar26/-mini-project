@@ -1,6 +1,6 @@
 # SDBCE College Management System
 
-Local MERN application for Sushila Devi Bansal College of Engineering.
+MERN application for Sushila Devi Bansal College of Engineering. The root package combines the frontend and backend into a single deployment: Express serves the built React app and its API from one origin.
 
 ## Prerequisites
 
@@ -9,35 +9,45 @@ Local MERN application for Sushila Devi Bansal College of Engineering.
 
 ## Setup
 
-Create local `.env` files from the examples. Run from the project root:
+Install all workspace dependencies from the project root:
+
+```bash
+npm install
+```
+
+Create the backend `.env` file (MongoDB must be reachable):
 
 ```powershell
 Copy-Item backend\.env.example backend\.env
-Copy-Item frontend\.env.example frontend\.env
 ```
 
-In Command Prompt, use `copy` instead. Review the backend credentials and `JWT_SECRET` in `backend/.env` before starting.
+Review the backend credentials and `JWT_SECRET` in `backend/.env` before starting.
 
-Backend terminal:
+For local development, start the API and frontend in separate terminals:
 
 ```bash
-cd backend
-npm.cmd install
-npm.cmd run seed
-npm.cmd run dev
+npm run dev:backend
 ```
-
-In another terminal:
 
 ```bash
-cd frontend
-npm.cmd install
-npm.cmd run dev
+npm run dev:frontend
 ```
 
-Open `http://localhost:5173`.
+Open `http://localhost:5173`. Vite proxies `/api` and `/uploads` to the backend.
 
-The backend seed command protects existing databases: if it finds existing CMS data, it skips seeding rather than clearing or overwriting records.
+## Single service deployment
+
+Configure the deployment service to use the repository root with:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Set `MONGO_URI` to a reachable MongoDB database, `JWT_SECRET` to a long random secret, and `NODE_ENV=production`. The platform supplies `PORT`; the server uses it automatically. The frontend is served at the same origin as `/api`, so no frontend API URL or CORS setup is needed. Persistent file uploads require a persistent disk mounted at the backend's `uploads` directory; otherwise uploaded files may be lost when the service restarts or redeploys.
+
+Seed an empty database once with `npm run seed` after configuring the backend environment. The seed command protects existing databases: if it finds existing CMS data, it skips seeding rather than clearing or overwriting records.
 
 ## Default development accounts
 
